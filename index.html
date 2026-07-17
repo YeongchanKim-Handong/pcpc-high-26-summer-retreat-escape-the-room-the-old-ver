@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>시간의 교차점 : 과거의 방</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+  body {
+    font-family: 'Georgia', 'Courier New', serif;
+    min-height: 100vh;
+    background-color: #16130f;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(80,60,30,0.25), transparent 45%),
+      radial-gradient(circle at 80% 90%, rgba(60,45,20,0.3), transparent 45%);
+    color: #3e2723;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+  }
+
+  header { text-align: center; margin: 0 0 24px 0; }
+
+  .main-title {
+    font-size: 1.5rem;
+    color: #e9d8ae;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+  }
+
+  .sub-title {
+    font-size: 0.8rem;
+    color: #a1887f;
+    margin-top: 6px;
+    letter-spacing: 1px;
+  }
+
+  nav { display: none; gap: 12px; margin: 22px 0; }
+
+  .nav-btn {
+    padding: 10px 18px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    background-color: #2c2620;
+    color: #8d7a63;
+    border: 2px solid #4a3a26;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.3s ease;
+  }
+
+  .nav-btn.unlocked { color: #f4e4bc; border-color: #a3763f; }
+
+  .nav-btn.active {
+    background-color: #a3763f;
+    color: #2c2620;
+    box-shadow: 0 0 12px rgba(163,118,63,0.6);
+  }
+
+  .nav-btn:disabled { cursor: not-allowed; opacity: 0.5; }
+
+  /* ===== 빛바랜 종이 카드 ===== */
+  .stage {
+    width: 90%;
+    max-width: 800px;
+    padding: 40px 42px;
+    text-align: center;
+    position: relative;
+    border-radius: 4px 10px 6px 12px;
+    background:
+      radial-gradient(circle at 8% 8%, rgba(120,86,45,0.55), transparent 40%),
+      radial-gradient(circle at 95% 12%, rgba(101,67,33,0.5), transparent 42%),
+      radial-gradient(circle at 90% 92%, rgba(90,60,25,0.55), transparent 45%),
+      radial-gradient(circle at 5% 95%, rgba(101,67,33,0.45), transparent 40%),
+      repeating-radial-gradient(circle at 50% 50%, rgba(160,130,80,0.06) 0px, transparent 2px, transparent 4px),
+      linear-gradient(160deg, #efdfb8 0%, #e6d3a0 45%, #d8bd85 100%);
+    box-shadow:
+      inset 0 0 45px rgba(70,45,15,0.35),
+      inset 0 0 90px rgba(50,30,10,0.25),
+      0 18px 45px rgba(0,0,0,0.55);
+    display: none;
+  }
+
+  .stage.active { display: block; animation: fadeIn 0.5s ease-in-out; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .stage-title {
+    font-size: 1.6rem;
+    color: #4e342e;
+    border-bottom: 2px dashed #8d6e4a;
+    padding-bottom: 10px;
+    margin-bottom: 28px;
+  }
+
+  /* 모든 단계 내부 요소를 균일한 간격으로 정렬 */
+  .stage-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .story {
+    width: 100%;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: #4a3220;
+    background: rgba(255,250,235,0.35);
+    padding: 15px;
+    border-radius: 3px;
+    text-align: left;
+    box-shadow: inset 0 0 10px rgba(90,60,25,0.15);
+  }
+
+  .story b { color: #4e342e; display: inline-block; margin-top: 6px; }
+
+  /* 1단계 : 필사체 답안 입력 */
+  .diary-input {
+    width: 80%;
+    max-width: 340px;
+    padding: 12px 14px;
+    font-size: 1.1rem;
+    font-family: inherit;
+    text-align: center;
+    background: rgba(255,250,235,0.6);
+    border: 2px solid #8d6e4a;
+    border-radius: 4px;
+    color: #3e2723;
+  }
+
+  .diary-input:focus { outline: none; border-color: #4e342e; }
+
+  /* 2단계 : 다이얼 자물쇠 */
+  .dial-lock {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .dial {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #2c2016;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: inset 0 0 6px #000;
+  }
+
+  .dial button {
+    background: #a3763f;
+    color: #2c2016;
+    border: none;
+    width: 36px;
+    height: 28px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    border-radius: 4px;
+    font-family: inherit;
+    font-weight: bold;
+  }
+
+  .dial button:hover { background: #c69a5e; }
+
+  .dial-num {
+    font-size: 1.6rem;
+    font-weight: bold;
+    color: #f4e4bc;
+    margin: 8px 0;
+    width: 36px;
+  }
+
+  .action-btn {
+    background: #5d4325;
+    color: #f4e4bc;
+    border: none;
+    padding: 14px 32px;
+    font-size: 1rem;
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.2s ease;
+  }
+
+  .action-btn:hover { background: #3e2c15; }
+
+  /* 결과창: 문제풀이 버튼을 누르면 새로 나타나는 전용 박스 */
+  .result-box {
+    display: none;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    text-align: center;
+    border: 1px solid transparent;
+  }
+
+  .result-box.show {
+    display: block;
+    animation: fadeIn 0.35s ease-in-out;
+  }
+
+  .result-box.success {
+    color: #2e7d32;
+    background: rgba(46,125,50,0.12);
+    border-color: rgba(46,125,50,0.4);
+  }
+
+  .result-box.error {
+    color: #c62828;
+    background: rgba(198,40,40,0.12);
+    border-color: rgba(198,40,40,0.4);
+  }
+
+  /* 3단계 최종 선언 */
+  .final-question {
+    font-size: 1.5rem;
+    color: #3e2723;
+    letter-spacing: 1px;
+    font-weight: bold;
+  }
+
+  .final-note { font-size: 0.85rem; color: #5d4325; }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="main-title">시간의 교차점</div>
+    <div class="sub-title">1920, 낡은 서재의 기록</div>
+  </header>
+
+  <nav>
+    <button class="nav-btn active unlocked" id="nav-1" onclick="goStage(1)">1단계</button>
+    <button class="nav-btn" id="nav-2" onclick="goStage(2)">2단계</button>
+    <button class="nav-btn" id="nav-3" onclick="goStage(3)">3단계</button>
+  </nav>
+
+  <!-- 1단계 : 낡은 일기장 -->
+  <main class="stage active" id="stage-1">
+    <h1 class="stage-title">낡은 서재의 일기장</h1>
+    <div class="stage-body">
+      <div class="story">
+        먼지 쌓인 책상 위, 빛바랜 일기장이 펼쳐져 있다.<br>
+        흐릿한 잉크 글씨 사이로 마지막 문장만이 또렷하다.<br><br>
+        <b style="font-size:1.2rem;">[ 힌트: 우리 사이를 갈라놓은것은? ]</b>
+      </div>
+
+      <input type="text" id="input-1" class="diary-input" placeholder="정답을 입력하세요">
+      <button class="action-btn" onclick="checkText()">[ 일기장 확인하기 ]</button>
+      <div class="result-box" id="msg-1"></div>
+    </div>
+  </main>
+
+  <!-- 2단계 : 탁상 달력 자물쇠 -->
+  <main class="stage" id="stage-2">
+    <h1 class="stage-title">빛바랜 관계</h1>
+    <div class="stage-body">
+      <div class="story">
+        <b style="font-size:1.2rem;">분열된 친구들과의 사이 속에서 극복할 수 있는 해결법은?</b>
+      </div>
+
+      <div class="dial-lock" id="dial-lock"></div>
+      <button class="action-btn" onclick="checkDial()">[ 자물쇠 열기 ]</button>
+      <div class="result-box" id="msg-2"></div>
+    </div>
+  </main>
+
+  <!-- 3단계 : 마지막 페이지 -->
+  <main class="stage" id="stage-3">
+    <h1 class="stage-title">일기장의 마지막 페이지</h1>
+    <div class="stage-body">
+      <div class="story">
+        마지막 장을 넘기자, 빛바랜 글씨로 단 하나의 물음이 남아있다.<br>
+        이제 책이 아닌, 목소리로 답할 차례다.
+      </div>
+
+      <div class="final-question">그래서 우리는?</div>
+      <div class="final-note">🔔 정답을 선생님에게 큰 소리로 외쳐주세요!</div>
+
+      <button class="action-btn" onclick="declareFinal()">[ 마지막 장 봉인 해제 ]</button>
+      <div class="result-box" id="msg-3"></div>
+    </div>
+  </main>
+
+<script>
+  const unlocked = { 1: true, 2: false, 3: false };
+
+  function refreshNav() {
+    for (let i = 1; i <= 3; i++) {
+      const btn = document.getElementById(`nav-${i}`);
+      btn.classList.toggle('unlocked', unlocked[i]);
+      btn.disabled = !unlocked[i];
+    }
+  }
+
+  function goStage(n) {
+    if (!unlocked[n]) return;
+    for (let i = 1; i <= 3; i++) {
+      document.getElementById(`stage-${i}`).classList.toggle('active', i === n);
+      document.getElementById(`nav-${i}`).classList.toggle('active', i === n);
+    }
+  }
+
+  const TEXT_ANSWER = "수행평가";
+
+  function checkText() {
+    const val = document.getElementById('input-1').value.trim();
+    const msg = document.getElementById('msg-1');
+    if (val === TEXT_ANSWER) {
+      msg.className = 'result-box show success';
+      msg.innerText = "찰칵! 낡은 자물쇠가 풀리며 다음 페이지가 열렸습니다.";
+      unlocked[2] = true;
+      refreshNav();
+      setTimeout(() => goStage(2), 900);
+    } else {
+      msg.className = 'result-box show error';
+      msg.innerText = "일기장이 반응하지 않습니다. 다시 시도하세요.";
+    }
+  }
+
+  const DIAL_ANSWER = "68747";
+  const dialValues = [0, 0, 0, 0, 0];
+
+  function buildDials() {
+    const wrap = document.getElementById('dial-lock');
+    for (let i = 0; i < 5; i++) {
+      const dial = document.createElement('div');
+      dial.className = 'dial';
+      dial.innerHTML = `
+        <button onclick="changeDial(${i}, 1)">▲</button>
+        <span class="dial-num" id="d${i}">0</span>
+        <button onclick="changeDial(${i}, -1)">▼</button>
+      `;
+      wrap.appendChild(dial);
+    }
+  }
+  buildDials();
+
+  function changeDial(index, delta) {
+    dialValues[index] = (dialValues[index] + delta + 10) % 10;
+    document.getElementById(`d${index}`).innerText = dialValues[index];
+  }
+
+  function checkDial() {
+    const inputCode = dialValues.join('');
+    const msg = document.getElementById('msg-2');
+    if (inputCode === DIAL_ANSWER) {
+      msg.className = 'result-box show success';
+      msg.innerText = "찰칵! 달력의 숫자가 맞아떨어지며 다음 장이 열렸습니다.";
+      unlocked[3] = true;
+      refreshNav();
+      setTimeout(() => goStage(3), 900);
+    } else {
+      msg.className = 'result-box show error';
+      msg.innerText = "자물쇠가 꼼짝도 하지 않습니다. 다시 시도하세요.";
+    }
+  }
+
+  function declareFinal() {
+    const msg = document.getElementById('msg-3');
+    msg.className = 'result-box show success';
+    msg.innerText = "선생님께 정답을 외쳤다면, 여정이 마무리됩니다.";
+  }
+
+  refreshNav();
+</script>
+</body>
+</html>
