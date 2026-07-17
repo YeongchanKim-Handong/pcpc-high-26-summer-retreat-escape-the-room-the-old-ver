@@ -63,6 +63,24 @@
 
   .nav-btn:disabled { cursor: not-allowed; opacity: 0.5; }
 
+  /* ===== 경과 시간 타이머 ===== */
+  .timer {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    padding: 8px 16px;
+    background: #2c2016;
+    border: 2px solid #a3763f;
+    border-radius: 8px;
+    color: #f4e4bc;
+    font-family: 'Courier New', monospace;
+    font-size: 1.1rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    z-index: 100;
+  }
+
   /* ===== 빛바랜 종이 카드 ===== */
   .stage {
     width: 90%;
@@ -235,6 +253,8 @@
 </head>
 <body>
 
+  <div class="timer" id="timer">00:00</div>
+
   <header>
     <div class="main-title">시간의 교차점</div>
     <div class="sub-title">1920, 낡은 서재의 기록</div>
@@ -294,6 +314,17 @@
   </main>
 
 <script>
+  // ---------- 경과 시간 타이머 ----------
+  let elapsedSeconds = 0;
+  function updateTimer() {
+    const m = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+    const s = String(elapsedSeconds % 60).padStart(2, '0');
+    document.getElementById('timer').innerText = `${m}:${s}`;
+    elapsedSeconds++;
+  }
+  updateTimer();
+  setInterval(updateTimer, 1000);
+
   const unlocked = { 1: true, 2: false, 3: false };
 
   function refreshNav() {
